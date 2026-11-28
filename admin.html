@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="no-referrer">
+  <title>ระบบผู้ดูแล (Admin) | DSP Real-World Challenge 2569</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero" style="padding: 24px 0 28px;">
+    <div class="container hero-inner">
+      <div class="logo-pair" style="padding: 8px 18px; margin-bottom: 12px;">
+        <img src="assets/logo-school.png" alt="ตราโรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม" style="height: 48px;">
+        <span class="logo-divider" aria-hidden="true" style="height: 32px;"></span>
+        <img src="assets/logo-science.png" alt="โลโก้กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี" style="height: 48px;">
+      </div>
+      <h1 style="font-size: 1.55rem;">ระบบจัดการประกาศผลการสอบ (Admin Console)</h1>
+      <p class="hero-school">DSP Real-World Challenge 2569 • โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม</p>
+    </div>
+  </header>
+
+  <main class="container admin-shell">
+    <!-- Login Panel -->
+    <section id="loginView" class="login-box">
+      <h2>เข้าสู่ระบบผู้ดูแล</h2>
+      <p>กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อแก้ไขหรือเพิ่มรายชื่อทีมที่ผ่านการคัดเลือก</p>
+
+      <div id="loginAlert" class="alert alert-danger hidden" role="alert"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="adminPassword">รหัสผ่านแอดมิน</label>
+          <input type="password" id="adminPassword" class="form-control" placeholder="กรอกรหัสผ่านแอดมิน" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; padding: 11px;">
+          &#128275; เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div style="margin-top: 18px; text-align: center;">
+        <a href="index.html" class="btn btn-outline" style="width: 100%;">&#8592; กลับหน้าประกาศผล</a>
+      </div>
+
+      <div class="alert alert-info" style="margin-top: 18px; margin-bottom: 0;">
+        <strong>มาตรการความปลอดภัย:</strong>
+        <ul class="security-list">
+          <li>ไม่เก็บรหัสผ่านจริงไว้ในโค้ดเว็บ (ใช้การเข้ารหัส PBKDF2 / scrypt)</li>
+          <li>ล็อกอัตโนมัติชั่วคราวหากกรอกรหัสผิดเกิน 5 ครั้ง</li>
+          <li>การแก้ไขบน GitHub ต้องยืนยันสิทธิ์ผ่าน GitHub Token ของครูผู้ดูแลเท่านั้น</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="dashboardView" class="hidden">
+      <div class="admin-topbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="mode-badge" id="modeBadge">โหมด: กำลังตรวจสอบ...</span>
+          <a href="index.html" class="btn btn-outline">ดูหน้าประกาศผลจริง</a>
+          <button type="button" id="previewDraftBtn" class="btn btn-outline">ดูตัวอย่างก่อนเผยแพร่</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="downloadJsonBtn" class="btn btn-outline">ดาวน์โหลด results.json</button>
+          <button type="button" id="savePublishBtn" class="btn btn-success">&#128190; บันทึกและเผยแพร่</button>
+          <button type="button" id="logoutBtn" class="btn btn-danger-outline">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <div id="statusAlert" class="alert hidden" role="status"></div>
+
+      <!-- GitHub Connection Panel (only shown in static/GitHub Pages mode) -->
+      <div id="githubConfigPanel" class="card-panel hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="margin: 0 0 4px;">&#128279; เชื่อมต่อ GitHub เพื่อกดบันทึกแล้วอัปเดตหน้าเว็บทันที</h3>
+            <p class="help-text" style="margin: 0;">
+              Token ของคุณจะถูกเข้ารหัสด้วย AES-256-GCM และเก็บไว้เฉพาะในเบราว์เซอร์เครื่องนี้เท่านั้น (ไม่มีใครเห็น Token ในโค้ดเว็บ)
+            </p>
+          </div>
+          <span id="ghConnectionBadge" class="status-badge status-pending">ยังไม่เชื่อมต่อ Token</span>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="ghRepo">ชื่อ Repository บน GitHub (รูปแบบ ชื่อผู้ใช้/ชื่อโปรเจกต์)</label>
+            <input type="text" id="ghRepo" class="form-control" placeholder="เช่น kru-somchai/dsp-exam-results">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="ghBranch">Branch (ปกติคือ main)</label>
+            <input type="text" id="ghBranch" class="form-control" value="main" placeholder="main">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="ghToken">GitHub Fine-Grained Personal Access Token (ใส่ครั้งแรกครั้งเดียว)</label>
+          <input type="password" id="ghToken" class="form-control" placeholder="github_pat_... (หากเคยบันทึกไว้แล้ว เว้นว่างได้)">
+          <div class="help-text">
+            สิทธิ์ที่ต้องเปิด: Repository access &rarr; Only select repositories (เลือกโปรเจกต์นี้) &rarr; Permissions &rarr; Contents: Read and write
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="saveGhConfigBtn" class="btn btn-primary">บันทึกการเชื่อมต่อ (เข้ารหัสในเครื่องนี้)</button>
+          <button type="button" id="clearGhConfigBtn" class="btn btn-danger-outline">ล้าง Token ออกจากเครื่องนี้</button>
+        </div>
+      </div>
+
+      <!-- Event Metadata Editor -->
+      <div class="card-panel">
+        <h3 style="margin: 0 0 14px;">ข้อมูลหัวประกาศและหมายเหตุ</h3>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="metaTitle">ชื่อรายการแข่งขัน</label>
+            <input type="text" id="metaTitle" class="form-control" maxlength="140">
+          </div>
+          <div class="form-group">
+            <label for="metaSchool">ชื่อโรงเรียน</label>
+            <input type="text" id="metaSchool" class="form-control" maxlength="140">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="metaSubtitle">คำอธิบายรายการ</label>
+          <input type="text" id="metaSubtitle" class="form-control" maxlength="220">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="metaNote">หมายเหตุการประกาศผล</label>
+          <input type="text" id="metaNote" class="form-control" maxlength="220">
+        </div>
+      </div>
+
+      <!-- Subject Editor -->
+      <div class="card-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div class="tabs" id="adminSubjectTabs" role="tablist">
+            <button type="button" class="tab-btn active" data-subject="physics">
+              <span class="tab-dot" style="background: var(--physics);"></span> ฟิสิกส์
+            </button>
+            <button type="button" class="tab-btn" data-subject="math">
+              <span class="tab-dot" style="background: var(--math);"></span> คณิตศาสตร์
+            </button>
+            <button type="button" class="tab-btn" data-subject="chemistry">
+              <span class="tab-dot" style="background: var(--chemistry);"></span> เคมี
+            </button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <label for="subjectStatusSelect" style="font-size: 0.88rem; font-weight: 600;">สถานะการประกาศ:</label>
+            <select id="subjectStatusSelect" class="form-control" style="width: auto; min-width: 210px;">
+              <option value="pending">รอประกาศผล (ยังไม่แสดงรายชื่อ)</option>
+              <option value="announced">ประกาศผลแล้ว (แสดงบนหน้าเว็บ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="teamsEditorList"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+          <button type="button" id="addTeamBtn" class="btn btn-outline">+ เพิ่มทีมใหม่</button>
+          <span class="help-text" style="margin: 0;">
+            หมายเหตุ: รายชื่อทีมแสดงผลตามลำดับการสมัคร (แนะนำ 3 ทีม ทีมละ 2 คน)
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/auth-config.js"></script>
+  <script src="data/results-fallback.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

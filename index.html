@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="no-referrer">
+  <title>ประกาศผลการคัดเลือก DSP Real-World Challenge 2569 | โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="logo-pair">
+        <img src="assets/logo-school.png" alt="ตราโรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม">
+        <span class="logo-divider" aria-hidden="true"></span>
+        <img src="assets/logo-science.png" alt="โลโก้กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี THK">
+      </div>
+      <div>
+        <span class="hero-badge">ประกาศผลการคัดเลือกนักเรียนตัวแทน</span>
+      </div>
+      <h1 id="eventTitle">DSP Real-World Challenge 2569</h1>
+      <p class="hero-subtitle" id="eventSubtitle">แบบทดสอบคัดเลือกนักเรียนตัวแทนเพื่อเข้าแข่งขัน สมรภูมิประลองโจทย์ระดับมัธยมศึกษาตอนปลาย ปีการศึกษา 2569</p>
+      <p class="hero-school" id="schoolName">โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice-banner" aria-label="หมายเหตุการประกาศผล">
+      <div class="notice-main">
+        <span class="notice-icon" aria-hidden="true">!</span>
+        <span id="announcementNote">หมายเหตุ: ประกาศผลตามลำดับการสมัคร (ไม่เรียงลำดับคะแนน)</span>
+      </div>
+      <span class="updated-pill" id="updatedAtLabel">อัปเดตล่าสุด: -</span>
+    </section>
+
+    <section class="toolbar no-print" aria-label="ตัวกรองและการค้นหา">
+      <div class="tabs" role="tablist" aria-label="เลือกรายวิชา">
+        <button type="button" class="tab-btn active" data-filter="all" role="tab" aria-selected="true">
+          ทั้งหมด (3 วิชา)
+        </button>
+        <button type="button" class="tab-btn" data-filter="physics" role="tab" aria-selected="false">
+          <span class="tab-dot" style="background: var(--physics);"></span> ฟิสิกส์
+        </button>
+        <button type="button" class="tab-btn" data-filter="math" role="tab" aria-selected="false">
+          <span class="tab-dot" style="background: var(--math);"></span> คณิตศาสตร์
+        </button>
+        <button type="button" class="tab-btn" data-filter="chemistry" role="tab" aria-selected="false">
+          <span class="tab-dot" style="background: var(--chemistry);"></span> เคมี
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input type="search" id="searchInput" placeholder="ค้นหาชื่อ, นามสกุล, ชั้น/ห้อง..." aria-label="ค้นหารายชื่อนักเรียน">
+        </div>
+        <button type="button" class="btn btn-outline" id="printBtn">พิมพ์ประกาศ</button>
+      </div>
+    </section>
+
+    <div id="previewBanner" class="alert alert-info hidden no-print">
+      กำลังแสดงข้อมูลตัวอย่างจากเครื่องของคุณ (Local Draft Preview) — ข้อมูลนี้ยังไม่ถูกเผยแพร่ออนไลน์จนกว่าแอดมินจะกดบันทึกขึ้นเซิร์ฟเวอร์
+    </div>
+
+    <section id="resultsContainer" class="subjects-stack" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</strong> • โรงเรียนธรรมศาสตร์คลองหลวงวิทยาคม
+      </div>
+      <div>
+        <a class="admin-link" href="admin.html">&#128274; ระบบผู้ดูแล (Admin)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/results-fallback.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
